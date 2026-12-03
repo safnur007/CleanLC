@@ -1,28 +1,19 @@
 # CleanLC design system
 
-## Concepts considered
+## Direction
 
-| Concept | Originality and hierarchy | Usability and credibility | Demonstration |
-| --- | --- | --- | --- |
-| **Trade ledger** | Ivory paper, evergreen ink, ruled lists, and document annotation. The paper and inspector share one working surface. | Familiar financial-document conventions. Severity stays local to evidence and state. | The same side-by-side comparison explains both the homepage and the live review. |
-| **Control tower** | Midnight-blue console with a chronological shipment board and high-contrast counters. | Clear deadline monitoring, with greater visual load around evidence and a weaker print relationship. | Strong overview, with more effort to move into the document itself. |
-| **Document folio** | White document-first interface with grey archive tabs and rust editorial marks. | Excellent reading and print hierarchy. Weaker navigation contrast and operations overview. | Strong document close-up, with a less distinct public hero. |
+Linear is the primary reference for hierarchy, restraint and interface presentation. CleanLC’s identity uses two aligned document planes, a pale review canvas and evidence marks drawn from export documents. Every featured UI interaction uses fictional fixture values and original markup.
 
-Select **Trade ledger**. The original page-fold mark, document staging area, and ruled ledger connect the existing paperwork workflow with a digital review tool. Color is reserved for hierarchy and operational status.
+## Foundations
 
-## Visual language
+- Inter Variable at 500–650 for most headings and controls. Geist Mono aligns references, document coordinates, values and keyboard hints.
+- Near-black `#090a0c` public canvas, graphite `#12141a` application panes, border `#2b2e37`, primary text `#f2f3f7`, and muted text `#a6a9b5`. Indigo `#979fff` identifies active evidence navigation and focus.
+- Critical, review and clear states use respectively warm red, amber and green. The viewer uses pale paper so marks read like evidence. Print keeps paper and body text light for reporting.
+- Use 4, 8, 12, 16, 24, 32, 48, 64 and 96px spacing. Keep workspace controls between 30 and 38px with 5–8px corners. Sidebar and document rails use low-contrast vertical separators.
 
-- Warm canvas `#f6f5ef`, white paper `#ffffff`, evergreen `#0c2922`, ink `#132621`, muted ink `#53655f`, rule `#d9dfd7`, and citron `#d9ec9b`.
-- Critical uses dark red `#9b3033` on blush. Review uses brown amber `#77521f` on pale gold. Clear uses green `#246448` on soft mint. Each status has a written label.
-- The interface uses locally bundled Manrope with a system fallback. Georgia is reserved for the public headline accent, sample paper, and report masthead. A system monospace aligns references, dates, amounts, and document annotations.
-- Space in 4, 8, 12, 16, 24, 32, 48, 64, and 96 pixel steps. Use 6–10 pixel corners, thin borders, and elevation for paper layers and dialogs. Tables, lists, and section rules do most of the grouping.
-- The square folded document mark and paired bars form the CleanLC monogram. Icons use a consistent 1.7 pixel stroke and support labeled navigation and controls.
+## Composition and movement
 
-## Surfaces and interaction
-
-- **Public site** pairs direct positioning and the demo CTA with a selectable fictional document comparison. Below are supported documents, workflow, users, intended value, and another entry into the application.
-- **Workspace** uses a compact fixed-width evergreen navigation rail, a quiet status bar, a wide operations ledger, and deadline and severity panels. Search and filters live alongside the case table.
-- **Bundle intake** uses six named slots and a case summary. A native file selector and drop area update the displayed filename. The sample button fills all six slots.
-- **Review** keeps paper and document tabs on the left, and findings, values, explanation, sources, and decisions on the right. Source buttons select a precise evidence row. On narrow screens, explicit Findings and Document controls switch the work surface.
-- **Report** uses the same decision state and shows unresolved items independently of completed reviews. Print mode removes navigation and retains the simulation label.
-- Keep entry, route, progress, and evidence transitions short. Never hide a primary action until an animation completes. Respect reduced motion and preserve native keyboard behavior for form controls and dialogs.
+- A centered headline opens into a wide, interactive audit scene. The application has a narrower navigation rail, a document canvas and a compact finding inspector. The operations screen puts the review queue before case totals or metadata.
+- Shared evidence components support document switching, page controls, zoom, and side-by-side samples. Narrow devices switch explicitly between document and findings views.
+- Hover and control feedback use 140–180ms. Panel and modal actions use 200–280ms. Scroll-visible demonstrations use 500–800ms. Motion depends on CSS and the browser rather than an animation library. Pointer perspective stays within 2–3° and is disabled for coarse pointers and reduced motion.
+- Interfaces carry a visible simulation label. Temporary decisions and local filenames remain in memory. Status labels accompany semantic color throughout.

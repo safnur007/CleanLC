@@ -10,8 +10,9 @@ export function useCase() {
   return cases.find((record) => record.id === id);
 }
 
-export function Missing({ isCase = false }: { isCase?: boolean }) {
-  return <main className="empty missing" id="main-content"><h1>{isCase ? 'Export case unavailable' : 'Page unavailable'}</h1><p>Open the sample workspace to continue.</p><Link className="button primary" to="/demo">Back to workspace <ArrowRight size={16} /></Link></main>;
+export function Missing({ isCase = false, insideWorkspace = isCase }: { isCase?: boolean; insideWorkspace?: boolean }) {
+  const Container = insideWorkspace ? 'div' : 'main';
+  return <Container className="empty missing"><h1>{isCase ? 'Export case unavailable' : 'Page unavailable'}</h1><p>Open the sample workspace to continue.</p><Link className="button primary" to="/demo">Back to workspace <ArrowRight size={16} /></Link></Container>;
 }
 
 export function DemoShell() {

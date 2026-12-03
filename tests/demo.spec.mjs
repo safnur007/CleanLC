@@ -35,7 +35,7 @@ test('complete desktop sample audit, evidence, amendment, report, and reset', as
   await expect(page.getByText('6 / 6 staged')).toBeVisible();
   await page.getByRole('button', { name: 'Run demo audit' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByText('Simulating field extraction', { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('list').getByText('Simulating field extraction', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/audit$/);
   await expect(page.getByText('Simulated audit complete.', { exact: false })).toBeVisible();
   await expect(page.locator('mark')).toContainText('USD 88,400.00');
@@ -102,6 +102,7 @@ test('file selection and drag-and-drop display names, refresh resets state', asy
   await expect(page.getByText('Port of discharge matches')).toBeVisible();
   await page.goto('/demo/cases/unknown');
   await expect(page.getByRole('heading', { name: 'Export case unavailable' })).toBeVisible();
+  await expect(page.getByRole('main')).toHaveCount(1);
 });
 
 test('mobile quick entry, navigation, and evidence switching', async ({ page }) => {

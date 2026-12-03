@@ -24,7 +24,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="cases/:id" element={<Bundle />} />
           <Route path="cases/:id/audit" element={<Audit />} />
           <Route path="cases/:id/report" element={<Report />} />
-          <Route path="*" element={<Missing />} />
+          <Route path="*" element={<Missing insideWorkspace />} />
         </Route>
         <Route path="*" element={<Missing />} />
       </Routes>

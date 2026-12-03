@@ -9,10 +9,13 @@
 | npm test | 2 fixture tests passed |
 | npm run build | Passed. Vite emitted a static build to dist. |
 | Local Chrome | 13 Playwright checks passed, including the end-to-end audit, command palette, grouped cases, keyboard resizing, zoom, side-by-side evidence, homepage simulations and pointer preferences. |
+| Production Chrome | The same 13 Playwright checks passed on [cleanlc.vercel.app](https://cleanlc.vercel.app/). The served build asset matches the local build. |
 | Responsive routes | Seven routes checked at 390, 768, 1024, 1280, 1440 and 1920px. The mobile audit also exercised document switching and review. |
 | Accessibility | Axe found zero violations in the seven desktop route scans. Keyboard tests covered the skip link, command palette focus, arrow-key row selection, the audit splitter and dialog focus restoration. |
 
 Desktop evidence was captured at 1440 × 950 in Chrome. Mobile evidence uses 390 × 844. Browser interactions were tested on the Vite production build with Playwright and installed Chrome. The [reference analysis](LINEAR_DESIGN_ANALYSIS.md) records observed Linear measurements and the design adaptation.
+
+Vercel built the checked-in source at `48113da` in the existing CleanLC project. The release retained the static route configuration and public domain.
 
 ## Browser refinement
 

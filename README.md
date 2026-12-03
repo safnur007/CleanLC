@@ -1,6 +1,6 @@
 # CleanLC
 
-**Catch discrepancies before the bank does.**
+**Clean documents. Confident exports.**
 
 CleanLC is a proposed pre-bank export documentation auditor for Bangladesh’s garment exporters and commercial departments. AetherMind 2026 National Innovation Challenge, category 2.5, Industry and Enterprise Automation.
 
@@ -14,20 +14,20 @@ A single export shipment can rely on a letter of credit, invoice, packing list, 
 
 1. Select **Launch interactive demo** to see export operations, or **Open sample bundle** to go straight to a staged fictional case.
 2. Open a case and select **Load sample export bundle** if you started with a partially staged bundle.
-3. Select **Run demo audit**, then choose a finding. Use the affected-document buttons to see the expected and observed evidence.
+3. Select **Run demo audit**, then choose a finding. Open the affected evidence, zoom in, or compare the two source documents side by side. Drag the inspector divider on a wide display or focus it and use the arrow keys.
 4. Accept a suggestion for internal review or reject it, add a note, and mark the finding as reviewed.
 5. Open **View audit report** to see the review record, unresolved discrepancies, and next actions. **Print / save PDF** opens the browser’s print dialog.
 6. Use **Reset demo** to restore the sample workspace.
 
-The application has three fictional cases spanning critical discrepancies, human review, and a clear sample check. The operations dashboard has interactive severity and deadline links. The case list supports search, sorting, and filters. The audit workspace includes a split-pane evidence viewer, source highlights, a mobile document view, and a sample amendment dialog.
+The workspace includes three fictional cases, a review queue, grouped case lists, and a document navigator. Open **Commands** or press **Ctrl+K** on Windows or **⌘K** on macOS to find navigation and sample workflow actions. The product site includes independent simulations for intake, comparison, review, and reporting.
 
 ## Screenshots
 
-![CleanLC public product page](docs/screenshots/landing.jpg)
+![Redesigned CleanLC product page](docs/redesign/after/home.jpg)
 
-![CleanLC sample audit review with invoice evidence and correction controls](docs/screenshots/review.jpg)
+![Redesigned CleanLC audit with side-by-side source documents](docs/redesign/after/dual-audit.jpg)
 
-See [the browser test report](docs/TEST_REPORT.md) for the other screens and responsive captures. [Design research](docs/DESIGN_RESEARCH.md) and [design system](docs/DESIGN_SYSTEM.md) document the visual decisions and public sources.
+See [the redesign verification report](docs/REDESIGN_TEST_REPORT.md) for before-and-after captures, browser results, and limits. [Linear design analysis](docs/LINEAR_DESIGN_ANALYSIS.md) and the [design system](docs/DESIGN_SYSTEM.md) document the reference measurements and CleanLC adaptations.
 
 ## Run locally
 
@@ -68,7 +68,7 @@ The build requires no deployment environment variables or app credentials.
 - `tests/` contains fixture consistency checks and the Playwright browser suite.
 - `docs/` contains research, design, and browser evidence.
 
-The frontend uses React, TypeScript, Vite, React Router, CSS, Lucide icons, and Manrope from Fontsource. Development verification uses Node’s test runner, ESLint, Playwright, and axe-core. Manrope is bundled locally.
+The frontend uses React, TypeScript, Vite, React Router, CSS and SVG, and Lucide icons. Inter Variable and Geist Mono Variable are bundled locally through Fontsource. Development verification uses Node’s test runner, ESLint, Playwright, and axe-core.
 
 ## Preliminary round scope
 

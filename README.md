@@ -4,6 +4,8 @@
 
 CleanLC is a proposed pre-bank export documentation auditor for Bangladesh’s garment exporters and commercial departments. AetherMind 2026 National Innovation Challenge, category 2.5, Industry and Enterprise Automation.
 
+[Open the live prototype](https://cleanlc.vercel.app/)
+
 ## Why CleanLC
 
 A single export shipment can rely on a letter of credit, invoice, packing list, bill of lading, EXP form, and certificate of origin. Differences across those documents can slow a bank submission. CleanLC proposes one workspace for tracing a discrepancy to its evidence, recording a human decision, and preparing a report for internal handoff.
@@ -50,6 +52,8 @@ npm run e2e
 The end-to-end command serves the built `dist/` directory. Run the build first. Set `PLAYWRIGHT_CHANNEL=chrome` to use installed Google Chrome. Set `CLEANLC_BASE_URL` to run the suite against an existing deployment. Use `npm run preview` to inspect the production build locally.
 
 ## Deploy to Vercel
+
+The current public build is deployed directly from the checked-in frontend source. To enable automatic deployment from GitHub, install the Vercel GitHub integration for this repository and connect it to the existing CleanLC project.
 
 1. Import [safnur007/CleanLC](https://github.com/safnur007/CleanLC) in Vercel using the authorized account. Select `main` as the production branch and leave the root at the repository root.
 2. Select **Vite**. Use `npm ci` for install, `npm run build` for build, and `dist` for output. The tracked `vercel.json` configures static hosting and direct navigation to client routes.

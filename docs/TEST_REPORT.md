@@ -14,6 +14,13 @@
 | `npm run typecheck` | Passed |
 | `npm test` | Passed, two tests covering fixture evidence and the three case types |
 | `npm run build` | Passed. Vite emitted static files to `dist/`. |
+| `npm run e2e` | Passed, nine browser tests on the local production build and nine against the public deployment. |
+
+## Public production deployment
+
+Vercel deployed the frontend source from Git commit `72509be` to [cleanlc.vercel.app](https://cleanlc.vercel.app/). The CLI builds from the checked-in lockfile and emitted asset names matching the local build. Vercel selected Node.js 26.x from the repository’s engine range. The public homepage and direct audit route opened in the browser, and the hosted site passed the same nine Playwright checks, including the full audit journey.
+
+Deployment used the Vercel API’s direct source upload. Connecting automatic deployments to GitHub requires installing the Vercel GitHub integration for CleanLC.
 
 ## Browser evidence
 

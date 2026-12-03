@@ -29,6 +29,8 @@ The workspace includes three fictional cases, a review queue, grouped case lists
 
 See [the redesign verification report](docs/REDESIGN_TEST_REPORT.md) for before-and-after captures, browser results, and limits. [Linear design analysis](docs/LINEAR_DESIGN_ANALYSIS.md) and the [design system](docs/DESIGN_SYSTEM.md) document the reference measurements and CleanLC adaptations.
 
+See the [motion audit](docs/MOTION_AUDIT.md) and [motion overhaul report](docs/MOTION_OVERHAUL_REPORT.md) for animation recordings, browser measurements, and verification. The motion system uses browser-native scrolling, CSS animation, IntersectionObserver, and an on-demand requestAnimationFrame loop.
+
 ## Run locally
 
 Use Node.js 22.13 or later and npm.
@@ -78,6 +80,6 @@ Local file selection updates the displayed filename in memory. The app never ope
 
 ## Attribution and license
 
-OpenAI Codex assisted development, documentation, and authoring of fictional sample data. OpenAI ImageGen produced watermarked internal design explorations. The website contains code-native UI and an original SVG mark. The screenshots show the rendered prototype. No generated image, video, or audio is bundled in the product.
+OpenAI Codex assisted development, including the motion overhaul, documentation, and authoring of fictional sample data. OpenAI ImageGen produced watermarked internal design explorations during the earlier redesign. The website contains code-native UI and an original SVG mark. Screenshots and motion recordings show the rendered prototype.
 
 This repository retains its original [MIT License](LICENSE).

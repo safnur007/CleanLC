@@ -1,0 +1,36 @@
+{
+  "before": {
+    "pointerDelta": {
+      "LayoutCount": 0,
+      "RecalcStyleCount": 82,
+      "ScriptDuration": 0.014,
+      "TaskDuration": 0.1443
+    },
+    "metrics": {
+      "cls": 0.0025913359214248975,
+      "long": [],
+      "intervals": 119,
+      "median": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "max": 16.90000000000009
+    }
+  },
+  "after": {
+    "pointerDelta": {
+      "LayoutCount": 2,
+      "RecalcStyleCount": 81,
+      "ScriptDuration": 0.0172,
+      "TaskDuration": 0.1745
+    },
+    "metrics": {
+      "cls": 0.001089281523276749,
+      "long": [
+        159
+      ],
+      "intervals": 119,
+      "median": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "max": 17
+    }
+  }
+}

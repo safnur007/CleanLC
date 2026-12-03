@@ -12,8 +12,8 @@ test('complete desktop sample audit, evidence, amendment, report, and reset', as
     if (new URL(request.url()).origin !== new URL(baseURL).origin) unexpected.push(request.url());
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Catch.*discrepancies.*before the bank does/);
-  await page.getByRole('button', { name: 'Cartons' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Clean documents.*Confident exports/);
+  await page.getByRole('group', { name: 'Compare sample fields' }).getByRole('button', { name: 'Cartons' }).click();
   await expect(page.getByText('40 cartons difference')).toBeVisible();
   await page.getByRole('link', { name: 'Launch interactive demo' }).first().click();
   await expect(page).toHaveURL(/\/demo$/);
@@ -126,7 +126,7 @@ test('mobile quick entry, navigation, and evidence switching', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
 });
 
-for (const width of [390, 768, 1280, 1440, 1920]) {
+for (const width of [390, 768, 1024, 1280, 1440, 1920]) {
   test('no horizontal overflow across major routes at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/about', '/demo', '/demo/cases', sample, sample + '/audit', sample + '/report']) {

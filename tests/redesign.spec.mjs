@@ -1,0 +1,73 @@
+import { test, expect } from '@playwright/test';
+
+test('command palette filters, supports arrows, and navigates by keyboard', async ({ page }) => {
+  await page.goto('/demo');
+  const trigger = page.getByRole('button', { name: /^Commands/ });
+  await trigger.focus();
+  await page.keyboard.press('Control+k');
+  const palette = page.getByRole('dialog', { name: 'Command palette' });
+  const input = palette.getByRole('combobox', { name: 'Search commands' });
+  await expect(input).toBeFocused();
+  await input.fill('critical');
+  await expect(palette.getByRole('option')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ArrowDown');
+  await expect(palette.getByRole('option', { selected: true })).toHaveText('Open export cases');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/demo\/cases$/);
+  await expect(page.getByRole('heading', { name: 'Export cases' })).toBeVisible();
+});
+
+test('case grouping, keyboard rows, context and comparison remain connected', async ({ page }) => {
+  await page.goto('/demo/cases');
+  await page.getByRole('button', { name: 'Group by status' }).click();
+  await expect(page.getByRole('region', { name: 'Awaiting review' })).toBeVisible();
+  await page.getByRole('button', { name: 'Group by status' }).click();
+  await page.getByRole('link', { name: 'LC-BD-26-014', exact: true }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('link', { name: 'LC-BD-26-019', exact: true })).toBeFocused();
+  await page.getByLabel('Actions for LC-BD-26-014').click();
+  await page.getByRole('button', { name: 'Show case details' }).click();
+  const details = page.getByRole('region', { name: 'Case details' });
+  await expect(details).toContainText('Hamburg');
+  await page.getByRole('button', { name: 'Close case details' }).click();
+  await page.goto('/demo/cases/cl-014/audit');
+  await expect(page.getByRole('navigation', { name: 'Document navigator' })).toBeVisible();
+  await page.getByRole('button', { name: 'Compare evidence side by side' }).click();
+  await expect(page.locator('mark')).toHaveCount(2);
+  await expect(page.locator('mark').first()).toContainText('86,400.00');
+  await expect(page.locator('mark').last()).toContainText('88,400.00');
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(page.getByRole('button', { name: '125%' })).toBeVisible();
+  const splitter = page.getByRole('separator', { name: 'Finding inspector width' });
+  await splitter.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(splitter).toHaveAttribute('aria-valuenow', '404');
+});
+
+test('product scenes use original fictional values and respect pointer preferences', async ({ page }) => {
+  await page.goto('/');
+  const stage = page.locator('.perspective-scene.tilt');
+  const box = await stage.boundingBox();
+  await page.mouse.move(box.x + 30, box.y + 60);
+  await expect.poll(() => stage.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).not.toBe('');
+  await page.mouse.move(0, 0);
+  await expect.poll(() => stage.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).toBe('');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(box.x + 30, box.y + 60);
+  await expect.poll(() => stage.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).toBe('');
+  const comparison = page.getByRole('region', { name: 'Sample cross-document comparison' });
+  await expect(comparison).toContainText('USD 48,600.00');
+  await expect(comparison).toContainText('USD 49,200.00');
+  await expect(comparison).toContainText('USD 600 difference');
+  await page.getByRole('button', { name: 'Clear sample documents' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Sample documents staged' })).toHaveAttribute('value', '0');
+  await page.getByRole('button', { name: 'Stage sample documents' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Sample documents staged' })).toHaveAttribute('value', '6');
+  await page.getByRole('button', { name: 'Mark sample as reviewed' }).click();
+  await expect(page.getByText('Sample review recorded.')).toBeVisible();
+  await page.getByRole('button', { name: 'Report prepared' }).click();
+  await expect(page.getByRole('link', { name: 'Open sample report' })).toBeVisible();
+});

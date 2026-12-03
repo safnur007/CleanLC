@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import '@fontsource-variable/manrope';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
 import './styles/base.css';
 import './styles/landing.css';
 import './styles/workspace.css';
+import './styles/workbench.css';
 import { Landing, About } from './landing';
 import { DemoShell, Missing } from './shell';
 import { Dashboard, Cases } from './operations';

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight, ClipboardCheck, FileStack, LayoutDashboard, Menu, RotateCcw, X } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ChevronRight, ClipboardCheck, FileStack, FileText, LayoutDashboard, ListChecks, Menu, RotateCcw, X } from 'lucide-react';
+import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { cases, mainCase } from './data';
 import { DemoContext, useDemoState } from './session';
 import { Brand, Modal } from './ui';
+import { CommandPalette, CommandTrigger } from './command-palette';
 
 export function useCase() {
   const { id } = useParams();
@@ -22,6 +23,7 @@ export function DemoShell() {
   const record = useCase();
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const [palette, setPalette] = useState(false);
   const [notice, setNotice] = useState('');
   const menu = menuAt === location.key;
   const main = useRef<HTMLElement>(null);
@@ -40,6 +42,17 @@ export function DemoShell() {
     const timer = window.setTimeout(() => setNotice(''), 3500);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if ((!event.ctrlKey && !event.metaKey) || event.key.toLowerCase() !== 'k' || event.altKey) return;
+      if (!palette && document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      setPalette(!palette);
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [palette]);
 
   const path = location.pathname;
   const active = record ?? session.lastAudit ?? mainCase;
@@ -60,9 +73,12 @@ export function DemoShell() {
         <div className={'sidebar-body' + (menu ? ' open' : '')} id="workspace-navigation">
           <span className="nav-caption mono">WORKSPACE</span>
           <nav className="side-links" aria-label="Workspace">
-            <NavLink to="/demo" end><LayoutDashboard size={18} />Operations</NavLink>
+            <Link to="/demo" className={path === '/demo' && !location.search ? 'active' : ''} aria-current={path === '/demo' && !location.search ? 'page' : undefined}><LayoutDashboard size={17} />Operations</Link>
             <Link to="/demo/cases" className={casesRoute ? 'active' : ''} aria-current={casesRoute ? 'location' : undefined}><FileStack size={18} />Export cases</Link>
-            <Link to={casePath + '/audit'} className={reviewRoute ? 'active' : ''} aria-current={reviewRoute ? 'location' : undefined}><ClipboardCheck size={18} />Audit review</Link>
+            <span className="nav-caption mono">REVIEW</span>
+            <Link to="/demo?view=review" className={path === '/demo' && location.search.includes('view=review') ? 'active' : ''}><ListChecks size={17} />Review queue</Link>
+            <Link to={casePath + '/audit'} className={section === 'Audit review' ? 'active' : ''} aria-current={section === 'Audit review' ? 'location' : undefined}><ClipboardCheck size={18} />Audit review</Link>
+            <Link to={casePath + '/report'} className={section === 'Audit report' ? 'active' : ''} aria-current={section === 'Audit report' ? 'location' : undefined}><FileText size={17} />Reports</Link>
           </nav>
           <div className="sidebar-bottom">
             <button type="button" onClick={() => { setMenuAt(null); setResetOpen(true); }}><RotateCcw size={16} />Reset demo</button>
@@ -78,10 +94,11 @@ export function DemoShell() {
             {record && <><Link to={reviewRoute ? casePath : '/demo/cases'}>{reviewRoute ? record.id.toUpperCase() : 'Export cases'}</Link><ChevronRight size={13} /></>}
             <strong aria-current="page">{section}</strong>
           </nav>
-          <span className="data-label"><span className="edition-dot" />Simulated data</span>
+          <div className="topbar-actions"><span className="data-label"><span className="edition-dot" />Simulated data</span><CommandTrigger onClick={() => setPalette(true)} /></div>
         </div>
         <main className="workspace-main" id="main-content" tabIndex={-1} ref={main}><div key={path} className="view"><Outlet /></div></main>
       </div>
+      {palette && <CommandPalette casePath={casePath} onClose={() => setPalette(false)} onReset={() => setResetOpen(true)} onLoad={() => session.loadSample(active)} />}
       {resetOpen && <Modal title="Reset the sample workspace?" onClose={() => setResetOpen(false)}>
         <p>Selected filenames, review decisions and reviewer notes will return to their starting state.</p>
         <div className="actions modal-actions"><button className="button secondary" type="button" onClick={() => setResetOpen(false)}>Cancel</button><button className="button primary" type="button" onClick={() => {

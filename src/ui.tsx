@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ArrowRight, Check, CircleAlert, Clock3, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { caseLabels, findingLabels, type CaseStatus, type Severity } from './data';
@@ -25,23 +25,42 @@ export function SectionHead({ title, children }: { title: string; children?: Rea
   return <div className="section-head"><h2>{title}</h2>{children}</div>;
 }
 
-export function Modal({ title, onClose, children, onCancel }: { title: string; onClose: () => void; onCancel?: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children, onCancel, initialFocus, className = '' }: { title: string; onClose: () => void; onCancel?: () => void; children: ReactNode; initialFocus?: string; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const exit = useRef<Animation | null>(null);
+  const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
     const previous = document.activeElement;
     dialog?.showModal();
+    if (initialFocus) dialog?.querySelector<HTMLElement>(initialFocus)?.focus();
     return () => {
+      exit.current?.cancel();
       dialog?.close();
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
-  }, []);
+  }, [initialFocus]);
 
-  return <dialog ref={ref} aria-labelledby="modal-title" onCancel={(event) => {
+  function dismiss(next: () => void) {
+    if (exit.current) return;
+    const dialog = ref.current;
+    if (!dialog || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      next();
+      return;
+    }
+    const animation = dialog.animate([
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(5px) scale(.986)', opacity: 0 },
+    ], { duration: 155, easing: 'ease-out', fill: 'forwards' });
+    exit.current = animation;
+    animation.finished.then(next, () => undefined);
+  }
+
+  return <dialog ref={ref} aria-labelledby={titleId} onCancel={(event) => {
     event.preventDefault();
-    (onCancel ?? onClose)();
-  }} className="modal">
-    <header><h2 id="modal-title">{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={19} /></button></header>
+    dismiss(onCancel ?? onClose);
+  }} className={'modal ' + className}>
+    <header><h2 id={titleId}>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" onClick={() => dismiss(onClose)}><X size={19} /></button></header>
     {children}
   </dialog>;
 }

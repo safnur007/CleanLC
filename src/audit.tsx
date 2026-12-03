@@ -1,47 +1,72 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardList, FileText, Flag } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardList, Columns2, FileText, Flag, Minus, Plus } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { documentName, documentPages, documentTypes, type DocId, type Evidence, type ExportCase, type Finding } from './data';
+import { DocumentPaper, type Preview } from './document-preview';
 import { decisionLabels, initialReview, useDemo, type Review } from './session';
 import { Missing, useCase } from './shell';
 import { Modal, PageTitle, Status } from './ui';
-
-type Preview = { document: DocId; page: number; field?: string };
 
 function previewFor(record: ExportCase, source: Evidence): Preview {
   const page = documentPages(record, source.document).findIndex((item) => item.fields.some(({ id }) => id === source.field));
   return { ...source, page: Math.max(page, 0) };
 }
 
-function EvidenceViewer({ record, preview, finding, onChange }: {
-  record: ExportCase; preview: Preview; finding: Finding; onChange: (value: Preview) => void;
+function DocumentRail({ record, active, select }: { record: ExportCase; active: DocId; select: (document: DocId) => void }) {
+  const { files } = useDemo();
+  return <nav className="document-rail" aria-label="Document navigator">
+    <div className="rail-title"><strong>Documents</strong><span className="mono muted">{documentTypes.length}</span></div>
+    <div className="rail-files">{documentTypes.map(({ id, label, short }) => {
+      const findings = record.findings.filter((finding) => finding.severity !== 'clear' && finding.sources.some((source) => source.document === id)).length;
+      const pages = documentPages(record, id).length;
+      const staged = Boolean(files[record.id][id]);
+      return <button title={label + ' · ' + (staged ? 'Staged' : 'Sample preview only')} type="button" aria-pressed={id === active} key={id} onClick={() => select(id)}>
+        <FileText size={15} /><span><strong>{short}</strong><small>{pages} {pages === 1 ? 'page' : 'pages'} · {staged ? 'Staged' : 'Sample'}</small></span>{findings > 0 && <span className="rail-count mono" aria-label={findings + ' findings'}>{findings}</span>}
+      </button>;
+    })}</div>
+    <div className="rail-meta"><span>Case reference</span><strong className="mono">{record.lc}</strong><span>Destination</span><strong>{record.port}</strong></div>
+  </nav>;
+}
+
+function EvidenceViewer({ record, preview, finding, compare, toggleCompare, onChange }: {
+  record: ExportCase; preview: Preview; finding: Finding; compare: boolean; toggleCompare: () => void; onChange: (value: Preview) => void;
 }) {
+  const [zoom, setZoom] = useState(100);
+  const stage = useRef<HTMLDivElement>(null);
   const pages = documentPages(record, preview.document);
-  const page = pages[preview.page];
   const selectedEvidence = finding.sources.find((item) => item.document === preview.document);
 
+  useEffect(() => {
+    if (!preview.field) return;
+    const evidence = stage.current?.querySelector('mark');
+    const scroller = stage.current;
+    if (!evidence || !scroller) return;
+    const aboveBottom = evidence.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().bottom;
+    if (!aboveBottom) scroller.scrollTop += evidence.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom + 20;
+  }, [preview.field, preview.document, finding.id, compare]);
+
   return <section className="evidence-viewer" aria-label="Document preview">
-    <div className="document-tabs" role="group" aria-label="Sample documents">{documentTypes.map(({ id, short }) => <button type="button" key={id} aria-pressed={id === preview.document} onClick={() => {
-      const source = finding.sources.find((item) => item.document === id);
-      onChange(source ? previewFor(record, source) : { document: id, page: 0 });
-    }}>{short}</button>)}</div>
-    <div className="doc-stage">
-      <div className="doc-toolbar"><span><FileText size={16} />{documentName(preview.document)}</span><div className="page-controls">
-        <button type="button" className="icon-button" aria-label="Previous document page" disabled={preview.page === 0} onClick={() => onChange({ ...preview, page: preview.page - 1, field: selectedEvidence?.field })}><ChevronLeft size={17} /></button>
-        <span className="mono">Page {preview.page + 1} of {pages.length}</span>
-        <button type="button" className="icon-button" aria-label="Next document page" disabled={preview.page + 1 === pages.length} onClick={() => onChange({ ...preview, page: preview.page + 1, field: selectedEvidence?.field })}><ChevronRight size={17} /></button>
-      </div></div>
-      <article className="paper" key={preview.document + ':' + preview.page} aria-label={page.title}>
-        <div className="paper-top"><span>{record.exporter}</span><span className="paper-stamp mono">FICTIONAL SAMPLE</span></div>
-        <h2>{page.title}</h2><p className="mono paper-reference">{record.lc} / {record.id.toUpperCase()}</p>
-        <dl>{page.fields.map((item) => {
-          const marked = preview.field === item.id;
-          return <div key={item.id} className={marked ? 'evidence-mark ' + finding.severity : ''}>
-            <dt>{item.label}</dt><dd className="mono">{marked ? <mark key={finding.id + preview.document + item.id}>{item.value}<span className="sr-only"> (highlighted evidence)</span></mark> : item.value}</dd>
-          </div>;
-        })}</dl>
-        <div className="paper-foot"><span>Sample document preview</span><span className="mono">{String(preview.page + 1).padStart(2, '0')}</span></div>
-      </article>
+    <div className="doc-toolbar">
+      <span><FileText size={15} />{compare ? 'Source comparison' : documentName(preview.document)}</span>
+      <div className="doc-controls">
+        {!compare && <div className="page-controls">
+          <button type="button" className="icon-button" aria-label="Previous document page" disabled={preview.page === 0} onClick={() => onChange({ ...preview, page: preview.page - 1, field: selectedEvidence?.field })}><ChevronLeft size={16} /></button>
+          <span className="mono">Page {preview.page + 1} of {pages.length}</span>
+          <button type="button" className="icon-button" aria-label="Next document page" disabled={preview.page + 1 === pages.length} onClick={() => onChange({ ...preview, page: preview.page + 1, field: selectedEvidence?.field })}><ChevronRight size={16} /></button>
+        </div>}
+        <div className="page-controls zoom-controls">
+          <button type="button" title="Zoom out" aria-label="Zoom out" className="icon-button" disabled={zoom <= 75} onClick={() => setZoom(zoom - 25)}><Minus size={14} /></button>
+          <button type="button" title="Reset document zoom" className="zoom-label mono" onClick={() => setZoom(100)}>{zoom}%</button>
+          <button type="button" title="Zoom in" aria-label="Zoom in" className="icon-button" disabled={zoom >= 150} onClick={() => setZoom(zoom + 25)}><Plus size={14} /></button>
+        </div>
+        <button type="button" title="Compare evidence side by side" className="icon-button compare-toggle" aria-label="Compare evidence side by side" aria-pressed={compare} onClick={toggleCompare}><Columns2 size={17} /></button>
+      </div>
+    </div>
+    <div className={'doc-stage ' + (compare ? 'compare-stage' : '')} ref={stage}>
+      <div className="paper-group" style={{ zoom: zoom / 100 }}>
+        {compare ? finding.sources.map((source, index) => <div className="paper-column" key={source.document}><div className="paper-column-label mono">{index === 0 ? 'EXPECTED SOURCE' : 'OBSERVED SOURCE'}</div><DocumentPaper record={record} preview={previewFor(record, source)} severity={finding.severity} compact /></div>) :
+        <DocumentPaper key={preview.document + ':' + preview.page} record={record} preview={preview} severity={finding.severity} />}
+      </div>
     </div>
   </section>;
 }
@@ -92,21 +117,25 @@ function FindingPanel({ record, finding, index, onSelect, onEvidence }: {
           <button type="button" className="button primary" aria-pressed={review.reviewed} onClick={() => update({ reviewed: !review.reviewed })}><Check size={16} />{review.reviewed ? 'Reopen review' : 'Mark as reviewed'}</button>
           {finding.severity !== 'clear' && <button type="button" className="button secondary" onClick={() => setAmendment(true)}>Preview amendment <ArrowUpRight size={15} /></button>}
         </div>
-        <span className="review-status" role="status">{review.reviewed ? 'Human review recorded' : 'Human review pending'}{finding.severity !== 'clear' && ' · ' + decisionLabels[review.decision]}</span>
+        <span className="review-status" data-reviewed={review.reviewed} role="status">{review.reviewed ? 'Human review recorded' : 'Human review pending'}{finding.severity !== 'clear' && ' · ' + decisionLabels[review.decision]}</span>
       </div>
     </div>
     {amendment && <Amendment record={record} finding={finding} review={review} close={() => setAmendment(false)} />}
   </section>;
 }
 
-function CaseAudit({ record }: { record: ExportCase }) {
-  const [index, setIndex] = useState(0);
+
+function CaseAudit({ record, initialIndex }: { record: ExportCase; initialIndex: number }) {
+  const [index, setIndex] = useState(initialIndex);
   const finding = record.findings[index];
   const [preview, setPreview] = useState(() => previewFor(record, finding.sources[1]));
   const [pane, setPane] = useState<'findings' | 'document'>('findings');
+  const [compare, setCompare] = useState(false);
   const location = useLocation();
   const reportPath = '/demo/cases/' + record.id + '/report';
   const panes = useRef<HTMLDivElement>(null);
+  const [inspectorWidth, setInspectorWidth] = useState<number>();
+  const drag = useRef<{ x: number; width: number } | null>(null);
   const focusEvidence = useRef(false);
 
   useEffect(() => {
@@ -123,25 +152,47 @@ function CaseAudit({ record }: { record: ExportCase }) {
     setPreview(previewFor(record, record.findings[index].sources[1]));
   }
 
-  return <>
-    <PageTitle title="Audit review" description={<><span className="mono">{record.lc}</span> <span className="inline-separator">/</span> {record.exporter} <span className="inline-separator">/</span> Predefined sample findings</>} action={<Link className="button primary" to={reportPath}><ClipboardList size={17} />View audit report <ArrowRight size={16} /></Link>} />
+  function selectDocument(document: DocId) {
+    const source = finding.sources.find((item) => item.document === document);
+    setCompare(false);
+    setPreview(source ? previewFor(record, source) : { document, page: 0 });
+  }
+
+  const currentWidth = () => inspectorWidth ?? panes.current?.querySelector('.finding-panel')?.getBoundingClientRect().width ?? 370;
+  const resize = (width: number) => setInspectorWidth(Math.min(480, Math.max(275, Math.round(width))));
+
+  return <div className="audit-workspace">
+    <PageTitle title="Audit review" description={<><span className="mono">{record.lc}</span> <span className="inline-separator">/</span> {record.exporter} <span className="inline-separator">/</span> Predefined sample findings</>} action={<Link className="button primary" to={reportPath}><ClipboardList size={16} />View audit report <ArrowRight size={15} /></Link>} />
     {location.state?.completed && <p className="audit-notice" role="status"><Check size={16} />Simulated audit complete. Select a finding to inspect its evidence.</p>}
     <div className="mobile-pane" role="group" aria-label="Audit view"><button type="button" aria-pressed={pane === 'findings'} onClick={() => setPane('findings')}>Findings</button><button type="button" aria-pressed={pane === 'document'} onClick={() => setPane('document')}>Document</button></div>
-    <div className={'audit-grid show-' + pane} ref={panes}>
-      <EvidenceViewer record={record} preview={preview} finding={finding} onChange={setPreview} />
+    <div className={'audit-grid show-' + pane} ref={panes} style={inspectorWidth ? { '--inspector-width': inspectorWidth + 'px' } as CSSProperties : undefined}>
+      <DocumentRail record={record} active={preview.document} select={selectDocument} />
+      <EvidenceViewer record={record} preview={preview} finding={finding} compare={compare} toggleCompare={() => setCompare(!compare)} onChange={setPreview} />
+      <div className="audit-resize" role="separator" aria-label="Finding inspector width" aria-orientation="vertical" aria-valuemin={275} aria-valuemax={480} aria-valuenow={inspectorWidth ?? 380} tabIndex={0} onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        drag.current = { x: event.clientX, width: currentWidth() };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }} onPointerMove={(event) => {
+        if (drag.current) resize(drag.current.width + drag.current.x - event.clientX);
+      }} onLostPointerCapture={() => { drag.current = null; }} onKeyDown={(event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        resize(event.key === 'Home' ? 275 : event.key === 'End' ? 480 : currentWidth() + (event.key === 'ArrowLeft' ? 24 : -24));
+      }} />
       <FindingPanel record={record} finding={finding} index={index} onSelect={select} onEvidence={(source) => {
+        setCompare(false);
         setPreview(previewFor(record, source));
-        if (window.matchMedia('(max-width: 680px)').matches) {
-          focusEvidence.current = true;
-          setPane('document');
-        }
+        if (window.matchMedia('(max-width: 720px)').matches) { focusEvidence.current = true; setPane('document'); }
       }} />
     </div>
     <Link to={'/demo/cases/' + record.id} className="text-link audit-back"><ArrowLeft size={16} />Back to document bundle</Link>
-  </>;
+  </div>;
 }
 
 export function Audit() {
   const record = useCase();
-  return record ? <CaseAudit key={record.id} record={record} /> : <Missing isCase />;
+  const [params] = useSearchParams();
+  if (!record) return <Missing isCase />;
+  const selected = params.get('finding');
+  return <CaseAudit key={record.id + ':' + selected} record={record} initialIndex={Math.max(0, record.findings.findIndex((finding) => finding.id === selected))} />;
 }

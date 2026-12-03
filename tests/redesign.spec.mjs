@@ -52,12 +52,12 @@ test('product scenes use original fictional values and respect pointer preferenc
   const stage = page.locator('.perspective-scene.tilt');
   const box = await stage.boundingBox();
   await page.mouse.move(box.x + 30, box.y + 60);
-  await expect.poll(() => stage.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).not.toBe('');
+  await expect(stage.locator('.product-preview')).not.toHaveCSS('transform', 'none');
   await page.mouse.move(0, 0);
-  await expect.poll(() => stage.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).toBe('');
+  await expect(stage.locator('.product-preview')).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.mouse.move(box.x + 30, box.y + 60);
-  await expect.poll(() => stage.evaluate((element) => element.style.getPropertyValue('--tilt-y'))).toBe('');
+  await expect(stage.locator('.product-preview')).toHaveCSS('transform', 'none');
   const comparison = page.getByRole('region', { name: 'Sample cross-document comparison' });
   await expect(comparison).toContainText('USD 48,600.00');
   await expect(comparison).toContainText('USD 49,200.00');

@@ -14,7 +14,7 @@ test('complete desktop sample audit, evidence, amendment, report, and reset', as
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Clean documents.*Confident exports/);
   await page.getByRole('group', { name: 'Compare sample fields' }).getByRole('button', { name: 'Cartons' }).click();
-  await expect(page.getByText('40 cartons difference')).toBeVisible();
+  await expect(page.getByText('40 cartons difference', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Launch interactive demo' }).first().click();
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByRole('heading', { name: 'Export operations' })).toBeVisible();
@@ -126,9 +126,9 @@ test('mobile quick entry, navigation, and evidence switching', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
 });
 
-for (const width of [390, 768, 1024, 1280, 1440, 1920]) {
+for (const [width, height] of [[390,844],[768,1024],[1024,900],[1280,800],[1366,768],[1440,900],[1920,1080]]) {
   test('no horizontal overflow across major routes at ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height });
     for (const route of ['/', '/about', '/demo', '/demo/cases', sample, sample + '/audit', sample + '/report']) {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -137,11 +137,16 @@ for (const width of [390, 768, 1024, 1280, 1440, 1920]) {
   });
 }
 
-test('keyboard focus and automated accessibility checks', async ({ page }) => {
+test('keyboard focus and automated accessibility checks', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to product information' })).toBeFocused();
+  const skipLink = page.getByRole('link', { name: 'Skip to product information' });
+  // The Windows WebKit shell omits links from its default Tab sequence.
+  if (browserName === 'webkit') await skipLink.focus();
+  else await page.keyboard.press('Tab');
+  await expect(skipLink).toBeFocused();
   await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#product-content$/);
   for (const route of ['/', '/about', '/demo', '/demo/cases', sample, sample + '/audit', sample + '/report']) {
     await page.goto(route);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

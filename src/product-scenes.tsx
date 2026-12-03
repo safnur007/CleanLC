@@ -1,9 +1,10 @@
-import { useState, type PointerEvent } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Check, ChevronRight, CircleAlert, ClipboardCheck, FileText, ScanLine } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { documentName, documentTypes, mainCase, money, type DocId, type Finding } from './data';
 import { DocumentPaper } from './document-preview';
 import { Status } from './ui';
+import { usePointerScene } from './motion/pointer';
 
 const sample = { ...mainCase, id: 'cl-048', lc: 'LC-BD-26-048', amount: 48600 };
 const valueFinding: Finding = {
@@ -21,29 +22,11 @@ const examples = [
 ];
 const examplePath = '/demo/cases/' + mainCase.id;
 
-function moveScene(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== 'mouse' || !matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
-  const { currentTarget: scene } = event;
-  const rect = scene.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width - .5;
-  const y = (event.clientY - rect.top) / rect.height - .5;
-  scene.style.setProperty('--pointer-x', String(50 + x * 70) + '%');
-  scene.style.setProperty('--pointer-y', String(50 + y * 65) + '%');
-  scene.style.setProperty('--tilt-x', String(-y * 4) + 'deg');
-  scene.style.setProperty('--tilt-y', String(x * 5) + 'deg');
-  scene.style.setProperty('--depth-x', String(x * 8) + 'px');
-}
-
-function resetScene(event: PointerEvent<HTMLDivElement>) {
-  for (const name of ['--pointer-x', '--pointer-y', '--tilt-x', '--tilt-y', '--depth-x']) {
-    event.currentTarget.style.removeProperty(name);
-  }
-}
-
 export function HeroScene({ tilt = false, interactiveReview = false }: { tilt?: boolean; interactiveReview?: boolean }) {
   const [documentId, setDocument] = useState<DocId>('invoice');
   const [selection, setSelection] = useState(0);
   const [reviewed, setReviewed] = useState<string[]>([]);
+  const pointer = usePointerScene(tilt);
   const finding = examples[selection].finding;
   const done = reviewed.includes(finding.id);
   const field = finding.sources.find((source) => source.document === documentId)?.field;
@@ -53,7 +36,8 @@ export function HeroScene({ tilt = false, interactiveReview = false }: { tilt?: 
     setDocument(examples[index].finding.sources[1].document);
   }
 
-  return <div className={'perspective-scene' + (tilt ? ' tilt' : '')} onPointerMove={tilt ? moveScene : undefined} onPointerLeave={tilt ? resetScene : undefined}>
+  return <div className={'perspective-scene' + (tilt ? ' tilt' : '')} ref={pointer}>
+    {tilt && <div className="scene-illumination" aria-hidden="true"><span /></div>}
     <div className="product-preview">
       <div className="preview-top">
         <span className="preview-name"><img alt="" src="/brand/mark.svg" /> CleanLC</span>
@@ -68,7 +52,7 @@ export function HeroScene({ tilt = false, interactiveReview = false }: { tilt?: 
         </div>
         <div className="preview-document">
           <div className="preview-pane-title"><span><FileText size={13} /> {documentName(documentId)}</span><span className="mono muted">01 / {documentId === 'lc' ? '02' : '01'}</span></div>
-          <div className="preview-desk"><DocumentPaper key={documentId} record={sample} preview={{ document: documentId, page: 0, field }} severity={finding.severity} compact overrides={documentId === 'invoice' ? { amount: valueFinding.observed } : documentId === 'bl' ? { cartons: examples[1].finding.observed } : undefined} /></div>
+          <div className="preview-desk"><div className="preview-paper-layer"><DocumentPaper key={documentId} record={sample} preview={{ document: documentId, page: 0, field }} severity={finding.severity} compact overrides={documentId === 'invoice' ? { amount: valueFinding.observed } : documentId === 'bl' ? { cartons: examples[1].finding.observed } : undefined} /></div></div>
         </div>
         <div className="preview-inspector">
           <div className="preview-pane-title">Finding inspector <span className="mono muted">{selection + 1} / 3</span></div>
@@ -79,7 +63,7 @@ export function HeroScene({ tilt = false, interactiveReview = false }: { tilt?: 
             <div className="preview-value observed"><span>Observed</span><strong className="mono">{finding.observed}</strong></div>
             <p>{finding.explanation}</p>
             {interactiveReview ? <><div className="preview-correction"><span>Suggested action</span><p>{finding.suggestion}</p></div><button type="button" className="button primary" aria-pressed={done} onClick={() => setReviewed(done ? reviewed.filter((id) => id !== finding.id) : [...reviewed, finding.id])}><Check size={14} />{done ? 'Reopen sample review' : 'Mark sample as reviewed'}</button><p role="status">{done ? 'Sample review recorded.' : 'Human review pending.'}</p></> :
-              <a href="/#comparison" className="text-link">Explore the comparison <ArrowUpRight size={13} /></a>}
+              <Link to="/#comparison" className="text-link">Explore the comparison <ArrowUpRight size={13} /></Link>}
           </div>
         </div>
       </div>
@@ -96,11 +80,11 @@ export function IntakeScene() {
       <h3>Export bundle</h3>
       <span className="mono muted">{sample.lc}</span>
       <p>Stage the complete sample set for comparison.</p>
-      <progress max={6} value={staged ? 6 : 0} aria-label="Sample documents staged" />
+      <div className="intake-progress"><progress className="sr-only" max={6} value={staged ? 6 : 0} aria-label="Sample documents staged" />{staged && <span aria-hidden="true" />}</div>
       <button className="button secondary" type="button" onClick={() => setStaged(!staged)}>{staged ? 'Clear sample documents' : 'Stage sample documents'}</button>
     </div>
-    <ol className="intake-scene-files">{documentTypes.map(({ id, label }, index) => <li key={id} style={{ animationDelay: (index * 65) + 'ms' }}>
-      <span className="mono order">{String(index + 1).padStart(2, '0')}</span><FileText size={17} /><strong>{label}</strong><span className={staged ? 'ready' : 'muted'}>{staged ? <><Check size={14} /> Staged</> : 'Waiting'}</span>
+    <ol className="intake-scene-files">{documentTypes.map(({ id, label }, index) => <li key={id} style={{ animationDelay: (68 + index * 45) + 'ms' }}>
+      <span className="mono order">{String(index + 1).padStart(2, '0')}</span><FileText size={17} /><strong>{label}</strong><span className={staged ? 'ready' : 'muted'} style={{ animationDelay: (index * 58 + 140) + 'ms' }}>{staged ? <><Check size={14} /> Staged</> : 'Waiting'}</span>
     </li>)}</ol>
   </section>;
 }
@@ -109,6 +93,7 @@ export function ComparisonScene() {
   const [selection, setSelection] = useState(0);
   const { finding, difference } = examples[selection];
   return <section className="comparison-scene scene-surface" aria-label="Sample cross-document comparison">
+    <span className="sr-only" role="status">{examples[selection].label}: {difference}.</span>
     <div className="scene-switches" role="group" aria-label="Compare sample fields">{examples.map(({ label }, index) =>
       <button key={label} type="button" aria-pressed={selection === index} onClick={() => setSelection(index)}>{label}</button>)}</div>
     <div className="compare-plot" key={finding.id}>
@@ -121,7 +106,7 @@ export function ComparisonScene() {
         <path d="M160 16V61Q160 82 188 82H376Q400 82 400 110V158M640 16V61Q640 82 613 82H423Q400 82 400 110V158" pathLength="1" />
         <circle cx="400" cy="157" r="5" />
       </svg>
-      <div className="compare-result" aria-live="polite"><CircleAlert size={17} /><strong>{difference}</strong><span>{finding.explanation}</span></div>
+      <div className="compare-result"><CircleAlert size={17} /><strong>{difference}</strong><span>{finding.explanation}</span></div>
     </div>
   </section>;
 }
@@ -134,12 +119,14 @@ const milestones = [
 
 export function ResolutionScene() {
   const [stage, setStage] = useState(0);
+  const finalStep = useRef<HTMLButtonElement>(null);
   return <section className="resolution-scene scene-surface" aria-label="Sample review and reporting">
-    <div className="resolution-steps" role="group" aria-label="Review timeline">{milestones.map(({ label }, index) => <button key={label} type="button" aria-pressed={stage === index} onClick={() => setStage(index)}><span>{index < stage ? <Check size={15} /> : <span className="mono">{index + 1}</span>}</span>{label}<ChevronRight size={15} /></button>)}</div>
-    <div className="resolution-body" key={stage}>
-      <span className="section-label mono">SIMULATED REVIEW</span><h3>{milestones[stage].label}</h3><p>{milestones[stage].text}</p>
+    <div className="resolution-steps" role="group" aria-label="Review timeline">{milestones.map(({ label }, index) => <button ref={index === 2 ? finalStep : undefined} key={label} type="button" aria-pressed={stage === index} onClick={() => setStage(index)}><span key={index < stage ? 'completed' : 'position'}>{index < stage ? <Check size={15} /> : <span className="mono">{index + 1}</span>}</span>{label}<ChevronRight size={15} /></button>)}</div>
+    <div className="resolution-body">
+      <div className="resolution-content" key={stage}><span className="section-label mono">SIMULATED REVIEW</span><h3>{milestones[stage].label}</h3><p>{milestones[stage].text}</p>
       <div className="resolution-note"><ClipboardCheck size={22} /><div><strong>Invoice amount mismatch</strong><span>{stage > 0 ? 'Human review recorded' : 'Human review pending'}</span></div></div>
-      {stage < 2 ? <button type="button" className="button secondary" onClick={() => setStage(stage + 1)}>Next step <ArrowDown size={14} /></button> :
+      </div>
+      {stage < 2 ? <button type="button" className="button secondary" onClick={() => { if (stage === 1) finalStep.current?.focus({ preventScroll: true }); setStage(stage + 1); }}>Next step <ArrowDown size={14} /></button> :
         <><dl className="resolution-report"><dt>Pre-bank audit report</dt><dd className="mono">{sample.lc}</dd><dt>Reviewed finding</dt><dd>Invoice amount mismatch</dd><dt>Original difference</dt><dd className="mono">USD 600.00</dd><dt>Next action</dt><dd>Reconcile with invoice issuer</dd></dl><Link className="text-link" to={examplePath + '/report'}>Open sample report <ArrowDownRight size={15} /></Link></>}
     </div>
   </section>;

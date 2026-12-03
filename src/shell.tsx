@@ -31,7 +31,6 @@ export function DemoShell() {
 
   useEffect(() => {
     if (previous.current !== location.pathname) {
-      window.scrollTo(0, 0);
       main.current?.focus({ preventScroll: true });
       previous.current = location.pathname;
     }

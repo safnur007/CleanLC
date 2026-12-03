@@ -41,8 +41,11 @@ function EvidenceViewer({ record, preview, finding, compare, toggleCompare, onCh
     const evidence = stage.current?.querySelector('mark');
     const scroller = stage.current;
     if (!evidence || !scroller) return;
-    const aboveBottom = evidence.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().bottom;
-    if (!aboveBottom) scroller.scrollTop += evidence.getBoundingClientRect().bottom - scroller.getBoundingClientRect().bottom + 20;
+    const field = evidence.getBoundingClientRect();
+    const viewport = scroller.getBoundingClientRect();
+    const change = field.top < viewport.top + 14 ? field.top - viewport.top - 14
+      : field.bottom > viewport.bottom - 14 ? field.bottom - viewport.bottom + 14 : 0;
+    if (change) scroller.scrollBy({ top: change, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }, [preview.field, preview.document, finding.id, compare]);
 
   return <section className="evidence-viewer" aria-label="Document preview">
@@ -103,7 +106,7 @@ function FindingPanel({ record, finding, index, onSelect, onEvidence }: {
       <div className="finding-meta"><Status severity={finding.severity} /><span className="mono muted">{index + 1} / {record.findings.length}</span></div>
       <h2>{finding.title}</h2>
       <p>{finding.explanation}</p>
-      <dl className="value-comparison"><div><dt>Expected value</dt><dd className="mono">{finding.expected}</dd></div><div className={finding.severity}><dt>Observed value</dt><dd className="mono">{finding.observed}</dd></div></dl>
+      <dl className="value-comparison finding-values" key={finding.id}><div><dt>Expected value</dt><dd className="mono">{finding.expected}</dd></div><div className={finding.severity}><dt>Observed value</dt><dd className="mono">{finding.observed}</dd></div></dl>
       <div className="finding-section"><h3>Affected documents</h3><ul className="source-list">{finding.sources.map((source) => <li key={source.document}><button type="button" onClick={() => onEvidence(source)}><FileText size={16} /><span>{documentName(source.document)}</span><ArrowUpRight size={15} /></button></li>)}</ul></div>
       <div className="finding-section"><h3>{finding.severity === 'clear' ? 'Next action' : 'Suggested correction'}</h3><div className="correction"><Flag size={17} /><div>{finding.severity !== 'clear' && <strong>{finding.correction}</strong>}<p>{finding.suggestion}</p></div></div></div>
       <div className="finding-section"><h3>Human review</h3>
@@ -115,7 +118,7 @@ function FindingPanel({ record, finding, index, onSelect, onEvidence }: {
         <label className="review-note-label">Reviewer note<textarea maxLength={500} rows={2} value={review.note} onChange={(event) => update({ note: event.target.value })} placeholder="Add a note for the commercial team" /></label>
         <div className="actions">
           <button type="button" className="button primary" aria-pressed={review.reviewed} onClick={() => update({ reviewed: !review.reviewed })}><Check size={16} />{review.reviewed ? 'Reopen review' : 'Mark as reviewed'}</button>
-          {finding.severity !== 'clear' && <button type="button" className="button secondary" onClick={() => setAmendment(true)}>Preview amendment <ArrowUpRight size={15} /></button>}
+          {finding.severity !== 'clear' && <button type="button" className="button secondary" onClick={(event) => { event.currentTarget.focus(); setAmendment(true); }}>Preview amendment <ArrowUpRight size={15} /></button>}
         </div>
         <span className="review-status" data-reviewed={review.reviewed} role="status">{review.reviewed ? 'Human review recorded' : 'Human review pending'}{finding.severity !== 'clear' && ' · ' + decisionLabels[review.decision]}</span>
       </div>

@@ -58,6 +58,9 @@ function CaseTable({ records, compact = false, sort, onSort, onInspect }: {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false;
             }} onKeyDown={(event) => {
               if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
+            }} onMouseDown={(event) => {
+              const action = (event.target as HTMLElement).closest<HTMLElement>('button, a');
+              if (action) { event.preventDefault(); action.focus(); }
             }}>
               <summary className="icon-button" aria-label={'Actions for ' + record.lc}><MoreHorizontal size={17} /></summary>
               <div><button type="button" onClick={(event) => { onInspect(record); const menu = event.currentTarget.closest('details'); if (menu) { menu.open = false; menu.querySelector('summary')?.focus(); } }}>Show case details</button><Link to={pathFor(record) + '/audit'}>Open audit review</Link><Link to={pathFor(record) + '/report'}>View audit report</Link></div>
@@ -119,7 +122,10 @@ export function Dashboard() {
           {label && <h3 className="queue-group-title">{label}</h3>}
           <ul className="queue-list">{list.map(({ record, finding }) => <li key={record.id + finding.id}>
             <Link className="queue-link" to={pathFor(record) + '/audit?finding=' + finding.id}><CircleAlert size={16} className={finding.severity} /><span><strong>{finding.title}</strong><small>{record.exporter} <span className="mono">· {record.lc}</span></small></span><Status severity={finding.severity} /></Link>
-            <details className="case-context-menu queue-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false; }}>
+            <details className="case-context-menu queue-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false; }} onMouseDown={(event) => {
+              const action = (event.target as HTMLElement).closest<HTMLAnchorElement>('a');
+              if (action) { event.preventDefault(); action.focus(); }
+            }}>
               <summary className="icon-button" aria-label={'Actions for ' + finding.title}><MoreHorizontal size={16} /></summary>
               <div><Link to={pathFor(record)}>Open document bundle</Link><Link to={pathFor(record) + '/report'}>View audit report</Link></div>
             </details>

@@ -85,5 +85,5 @@ progress::-moz-progress-bar { background: #8994f1; }
 @media (max-width: 900px) { .frame { width: calc(100% - 56px); } }
 @media (max-width: 620px) { .frame { width: calc(100% - 36px); } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

@@ -7,6 +7,8 @@ import './styles/base.css';
 import './styles/landing.css';
 import './styles/workspace.css';
 import './styles/workbench.css';
+import './styles/motion.css';
+import { RouteScroll } from './motion/scroll';
 import { Landing, About } from './landing';
 import { DemoShell, Missing } from './shell';
 import { Dashboard, Cases } from './operations';
@@ -17,6 +19,7 @@ import { Report } from './report';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <RouteScroll />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/about" element={<About />} />

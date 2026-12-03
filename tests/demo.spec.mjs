@@ -20,12 +20,12 @@ test('complete desktop sample audit, evidence, amendment, report, and reset', as
   await expect(page.getByRole('heading', { name: 'Export operations' })).toBeVisible();
   await page.getByRole('link', { name: 'View export cases' }).click();
   const search = page.getByRole('textbox', { name: 'Search export cases' });
-  await search.fill('unknown');
+  await search.pressSequentially('unknown');
   await expect(page.getByRole('heading', { name: 'No matching export cases' })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await page.getByRole('button', { name: 'Export value' }).click();
   await expect(page.getByRole('row').nth(1)).toContainText('LC-BD-26-019');
-  await search.fill('Meghna');
+  await search.pressSequentially('Meghna');
   await page.getByRole('combobox', { name: 'Audit status' }).selectOption('critical');
   await page.getByRole('combobox', { name: 'Finding severity' }).selectOption('critical');
   await expect(page.getByText('1 of 3 cases')).toBeVisible();

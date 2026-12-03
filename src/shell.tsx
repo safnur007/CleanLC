@@ -44,6 +44,8 @@ export function DemoShell() {
   const active = record ?? session.lastAudit ?? mainCase;
   const section = path.endsWith('/report') ? 'Audit report' : path.endsWith('/audit') ? 'Audit review' : record ? 'Document bundle' : path === '/demo' ? 'Operations' : 'Export cases';
   const casePath = '/demo/cases/' + active.id;
+  const reviewRoute = section === 'Audit review' || section === 'Audit report';
+  const casesRoute = path.startsWith('/demo/cases') && !reviewRoute;
 
   useEffect(() => {
     document.title = section + ' · CleanLC';
@@ -58,8 +60,8 @@ export function DemoShell() {
           <span className="nav-caption mono">WORKSPACE</span>
           <nav className="side-links" aria-label="Workspace">
             <NavLink to="/demo" end><LayoutDashboard size={18} />Operations</NavLink>
-            <NavLink to="/demo/cases" className={({ isActive }) => isActive && !/\/(audit|report)$/.test(path) ? 'active' : ''}><FileStack size={18} />Export cases</NavLink>
-            <NavLink to={casePath + '/audit'} className={({ isActive }) => isActive ? 'active' : ''}><ClipboardCheck size={18} />Audit review</NavLink>
+            <Link to="/demo/cases" className={casesRoute ? 'active' : ''} aria-current={casesRoute ? 'location' : undefined}><FileStack size={18} />Export cases</Link>
+            <Link to={casePath + '/audit'} className={reviewRoute ? 'active' : ''} aria-current={reviewRoute ? 'location' : undefined}><ClipboardCheck size={18} />Audit review</Link>
           </nav>
           <div className="sidebar-bottom">
             <button type="button" onClick={() => { setMenuAt(null); setResetOpen(true); }}><RotateCcw size={16} />Reset demo</button>
@@ -72,7 +74,7 @@ export function DemoShell() {
         <div className="topbar">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link to="/demo">Workspace</Link><ChevronRight size={13} />
-            {record && <><Link to="/demo/cases">{record.id.toUpperCase()}</Link><ChevronRight size={13} /></>}
+            {record && <><Link to={reviewRoute ? casePath : '/demo/cases'}>{reviewRoute ? record.id.toUpperCase() : 'Export cases'}</Link><ChevronRight size={13} /></>}
             <strong aria-current="page">{section}</strong>
           </nav>
           <span className="data-label"><span className="edition-dot" />Simulated data</span>

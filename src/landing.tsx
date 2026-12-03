@@ -76,7 +76,7 @@ export function Landing() {
       <section className="hero">
         <div className="frame hero-grid">
           <div className="hero-copy">
-            <h1>Catch<br />discrepancies <em>before the bank does.</em></h1>
+            <h1>Catch<br /> discrepancies <em>before the bank does.</em></h1>
             <p>Compare export documents against the letter of credit and trace every discrepancy to its source. Built for the way Bangladesh’s garment exporters prepare a bank submission.</p>
             <div className="actions"><Launch /><Link className="text-link" to={mainPath + '?sample=1'}>Open sample bundle <ArrowUpRight size={15} /></Link></div>
             <div className="hero-disclosure"><span className="edition-dot" />Interactive preliminary prototype · Fictional data</div>

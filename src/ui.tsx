@@ -29,8 +29,12 @@ export function Modal({ title, onClose, children, onCancel }: { title: string; o
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
+    const previous = document.activeElement;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
   }, []);
 
   return <dialog ref={ref} aria-labelledby="modal-title" onCancel={(event) => {

@@ -14,7 +14,7 @@ Select **Trade ledger**. The original page-fold mark, document staging area, and
 
 - Warm canvas `#f6f5ef`, white paper `#ffffff`, evergreen `#0c2922`, ink `#132621`, muted ink `#53655f`, rule `#d9dfd7`, and citron `#d9ec9b`.
 - Critical uses dark red `#9b3033` on blush. Review uses brown amber `#77521f` on pale gold. Clear uses green `#246448` on soft mint. Each status has a written label.
-- The interface uses a system sans-serif. Georgia is reserved for the public headline accent and report masthead. A system monospace aligns references, dates, amounts, and document annotations.
+- The interface uses locally bundled Manrope with a system fallback. Georgia is reserved for the public headline accent, sample paper, and report masthead. A system monospace aligns references, dates, amounts, and document annotations.
 - Space in 4, 8, 12, 16, 24, 32, 48, 64, and 96 pixel steps. Use 6–10 pixel corners, thin borders, and elevation for paper layers and dialogs. Tables, lists, and section rules do most of the grouping.
 - The square folded document mark and paired bars form the CleanLC monogram. Icons use a consistent 1.7 pixel stroke and support labeled navigation and controls.
 

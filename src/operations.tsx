@@ -48,7 +48,7 @@ function CaseTable({ records, compact = false, sort, onSort }: {
             <td data-label="Documents"><span className="document-count"><span className="mini-meter" aria-hidden="true"><span style={{ width: (prepared / 6 * 100) + '%' }} /></span><span className="mono">{prepared}/6</span></span></td>
             <td data-label="Audit status"><Status status={record.status} /></td>
             {!compact && <td data-label="Findings" className="mono">{findings}</td>}
-            <td className="case-arrow"><Link className="icon-button" to={pathFor(record)} aria-label={'Open ' + record.lc}><ChevronRight size={19} /></Link></td>
+            <td className="case-arrow"><ChevronRight size={19} aria-hidden="true" /></td>
           </tr>;
         })}
       </tbody>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardList, FileText, Flag } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { documentName, documentPages, documentTypes, type DocId, type Evidence, type ExportCase, type Finding } from './data';
@@ -106,6 +106,17 @@ function CaseAudit({ record }: { record: ExportCase }) {
   const [pane, setPane] = useState<'findings' | 'document'>('findings');
   const location = useLocation();
   const reportPath = '/demo/cases/' + record.id + '/report';
+  const panes = useRef<HTMLDivElement>(null);
+  const focusEvidence = useRef(false);
+
+  useEffect(() => {
+    if (pane !== 'document' || !focusEvidence.current) return;
+    focusEvidence.current = false;
+    const evidence = panes.current?.querySelector('mark');
+    evidence?.closest('.evidence-viewer')?.scrollIntoView({ block: 'start' });
+    evidence?.setAttribute('tabindex', '-1');
+    evidence?.focus({ preventScroll: true });
+  }, [pane]);
 
   function select(index: number) {
     setIndex(index);
@@ -116,9 +127,15 @@ function CaseAudit({ record }: { record: ExportCase }) {
     <PageTitle title="Audit review" description={<><span className="mono">{record.lc}</span> <span className="inline-separator">/</span> {record.exporter} <span className="inline-separator">/</span> Predefined sample findings</>} action={<Link className="button primary" to={reportPath}><ClipboardList size={17} />View audit report <ArrowRight size={16} /></Link>} />
     {location.state?.completed && <p className="audit-notice" role="status"><Check size={16} />Simulated audit complete. Select a finding to inspect its evidence.</p>}
     <div className="mobile-pane" role="group" aria-label="Audit view"><button type="button" aria-pressed={pane === 'findings'} onClick={() => setPane('findings')}>Findings</button><button type="button" aria-pressed={pane === 'document'} onClick={() => setPane('document')}>Document</button></div>
-    <div className={'audit-grid show-' + pane}>
+    <div className={'audit-grid show-' + pane} ref={panes}>
       <EvidenceViewer record={record} preview={preview} finding={finding} onChange={setPreview} />
-      <FindingPanel key={finding.id} record={record} finding={finding} index={index} onSelect={select} onEvidence={(source) => { setPreview(previewFor(record, source)); setPane('document'); }} />
+      <FindingPanel record={record} finding={finding} index={index} onSelect={select} onEvidence={(source) => {
+        setPreview(previewFor(record, source));
+        if (window.matchMedia('(max-width: 680px)').matches) {
+          focusEvidence.current = true;
+          setPane('document');
+        }
+      }} />
     </div>
     <Link to={'/demo/cases/' + record.id} className="text-link audit-back"><ArrowLeft size={16} />Back to document bundle</Link>
   </>;

@@ -39,7 +39,7 @@ svg { flex: none; stroke-width: 1.7px; }
 .skip-link:focus { transform: translateY(0); }
 .frame { width: min(100% - 96px, 1480px); margin-inline: auto; }
 
-.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 26px; font-weight: 850; letter-spacing: -.085em; line-height: 1; width: fit-content; }
+.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 26px; font-weight: 850; letter-spacing: -.065em; line-height: 1; width: fit-content; }
 .brand img { display: block; }
 .brand span span { color: #3f674f; }
 .button { min-height: 40px; border: 1px solid transparent; border-radius: 6px; padding: 8px 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 780; text-decoration: none; text-align: center; line-height: 1.35; transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease); }
@@ -77,7 +77,7 @@ progress::-webkit-progress-bar { background: #e3eae0; }
 progress::-webkit-progress-value { background: #467553; transition: width .26s var(--ease); }
 progress::-moz-progress-bar { background: #467553; }
 
-@keyframes enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes enter { from { transform: translateY(7px); } to { transform: translateY(0); } }
 @media (max-width: 900px) { .frame { width: calc(100% - 56px); } }
 @media (max-width: 620px) { .frame { width: calc(100% - 36px); } }
 @media (prefers-reduced-motion: reduce) {

@@ -6,6 +6,23 @@ CleanLC is a proposed pre-bank export documentation auditor for Bangladesh’s g
 
 [Open the live prototype](https://cleanlc.vercel.app/)
 
+## Round 1 competition prototype
+
+The [Round 1 prototype](https://cleanlc-round-one.vercel.app/) is the four-view, light-theme submission mockup for Team six-seven. Load the Dhaka RMG sample to walk through five documents, five findings, human confirmation, and the two routing outputs. The readiness indicator tracks review progress for the sample. Browser file selections display filenames only. The architecture and pilot measures are proposals.
+
+Use the commands below from the repository root. The standalone build writes static files to dist-prototype.
+
+~~~sh
+npm ci
+npm run dev:prototype
+npm run build:prototype
+npm run e2e:prototype
+~~~
+
+The Round 1 UI uses React, Vite, Tailwind CSS, Lucide, and Recharts. Its only audit fixture is src/data/mockAuditData.ts. Codex helped author the UI, fictional data, and tests. OpenAI ImageGen helped explore the composition. The deployed document illustrations are rendered in HTML and CSS.
+
+[Intake screenshot](docs/round-one/intake.png) · [Auditor screenshot](docs/round-one/auditor.png)
+
 ## Why CleanLC
 
 A single export shipment can rely on a letter of credit, invoice, packing list, bill of lading, EXP form, and certificate of origin. Differences across those documents can slow a bank submission. CleanLC proposes one workspace for tracing a discrepancy to its evidence, recording a human decision, and preparing a report for internal handoff.
